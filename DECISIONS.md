@@ -2,3 +2,4 @@
 - 2026-11-19 — Canvas 2D for speed lines / impact frames before any WebGL: cheaper, works on mid phones; WebGL shader only if the 2D dive misses the design bar.
 - 2026-11-19 — Use sakuga-vfx (MIT) for form controls only, skip Toggle (500 KB sprite). Own identity everywhere else so we don't look like the reference.
 - 2026-11-19 — Palette hand-directed (paper/ink) over generator output; generator's lavender read as AI-default and too close to sakuga-vfx.
+- 2026-12-22 — v3 follows sbwebdesign.ch's design (user call). Dropped three.js: the ink word and code hands are single-quad fragment shaders, so plain WebGL2 is enough.

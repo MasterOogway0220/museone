@@ -1,6 +1,7 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { validate } from '../api/contact.ts'
+import { services } from '../src/content.ts'
 
 const good = { name: 'Ada', email: 'ada@example.com', message: 'We need a new website.', services: ['SEO', 'Websites'] }
 
@@ -28,4 +29,15 @@ test('drops unknown services and non-objects, strips newlines from name', () => 
   }
   assert.equal(validate(null).ok, false)
   assert.equal(validate('x').ok, false)
+})
+
+test('accepts every service the site offers, and an optional site', () => {
+  const titles = services.map((s) => s.title)
+  const r = validate({ ...good, services: titles, site: 'ada.dev' })
+  assert.ok(r.ok)
+  if (r.ok) {
+    assert.deepEqual(r.value.services, titles)
+    assert.equal(r.value.site, 'ada.dev')
+  }
+  assert.equal(validate({ ...good, site: 'x'.repeat(201) }).ok, false)
 })

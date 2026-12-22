@@ -1,9 +1,9 @@
 import type { VercelRequest, VercelResponse } from '@vercel/node'
 
-const SERVICES = ['Websites', 'Web apps', 'Mobile & desktop apps', 'SEO', 'Social media']
+const SERVICES = ['Websites', 'Web apps', 'Mobile & desktop apps', 'SEO', 'Social media marketing']
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
 
-export type Contact = { name: string; email: string; message: string; services: string[] }
+export type Contact = { name: string; email: string; message: string; site: string; services: string[] }
 
 /** Validate untrusted form input. Returns the clean message or a list of problems. */
 export function validate(input: unknown): { ok: true; value: Contact } | { ok: false; errors: string[] } {
@@ -12,6 +12,7 @@ export function validate(input: unknown): { ok: true; value: Contact } | { ok: f
   const name = str('name').replace(/[\r\n]+/g, ' ')
   const email = str('email')
   const message = str('message')
+  const site = str('site').replace(/[\r\n]+/g, ' ')
   const raw = (b as Record<string, unknown>).services
   const services = Array.isArray(raw) ? raw.filter((s): s is string => typeof s === 'string' && SERVICES.includes(s)) : []
   const errors: string[] = []
@@ -19,7 +20,8 @@ export function validate(input: unknown): { ok: true; value: Contact } | { ok: f
   if (!name || name.length > 100) errors.push('name')
   if (!EMAIL.test(email) || email.length > 200) errors.push('email')
   if (message.length < 10 || message.length > 5000) errors.push('message')
-  return errors.length ? { ok: false, errors } : { ok: true, value: { name, email, message, services: [...new Set(services)] } }
+  if (site.length > 200) errors.push('site')
+  return errors.length ? { ok: false, errors } : { ok: true, value: { name, email, message, site, services: [...new Set(services)] } }
 }
 
 // shortcut: in-memory rate limit is per function instance, so it resets on cold starts; move to Vercel KV/Upstash if spam shows up.
@@ -47,7 +49,7 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
   const { RESEND_API_KEY, CONTACT_TO, CONTACT_FROM } = process.env
   if (!RESEND_API_KEY || !CONTACT_TO || !CONTACT_FROM) return res.status(503).json({ error: 'email not configured' })
 
-  const { name, email, message, services } = result.value
+  const { name, email, message, site, services } = result.value
   const r = await fetch('https://api.resend.com/emails', {
     method: 'POST',
     headers: { Authorization: `Bearer ${RESEND_API_KEY}`, 'Content-Type': 'application/json' },
@@ -56,7 +58,7 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
       to: [CONTACT_TO],
       reply_to: email,
       subject: `New project enquiry from ${name}`,
-      text: `Name: ${name}\nEmail: ${email}\nServices: ${services.join(', ') || 'not specified'}\n\n${message}`,
+      text: `Name: ${name}\nEmail: ${email}\nWebsite: ${site || 'none'}\nServices: ${services.join(', ') || 'not specified'}\n\n${message}`,
     }),
   })
   if (!r.ok) {

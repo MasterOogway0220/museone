@@ -1,6 +1,6 @@
 # PROGRESS
 **Goal:** MuseOne immersive scroll agency site   **Done-condition:** see PLAN.md Task Card
-**Status:** 🟢 v2 (illoca-style studio) live at https://museone.vercel.app, deployed from master d5e0562   **Last updated:** 2026-11-19
+**Status:** 🟢 v2 (illoca-style studio) live at https://museone.vercel.app, deployed from master d5e0562   **Last updated:** 2026-12-22
 
 ## Done (verified)
 - [x] #1 Scaffold: Vite + React + vite-react-ssg prerender. Build ✅ typecheck ✅. Prerendered dist/index.html contains title, description, OG, JSON-LD and all section text.
@@ -26,6 +26,15 @@
   - Screens: qa/pv/. Camera clipping fixed in B (web apps, SEO) and C (phone, SEO). Mobile: picker uses short labels, wider FOV on portrait.
   - Not measured: real frame rate (the automation browser throttles rAF to ~2fps even on the plain v1 site)
 - Also done since last update: ending headline capped at 2 lines; chapter rail now tracks scroll position (commit ac7c0ac)
+
+## v3: sbwebdesign.ch-style redesign (2026-12-22, branch sb-redesign)
+- User: recreate the design of https://sbwebdesign.ch/ ; content from https://thunderous-baklava-052f0b.netlify.app/
+- Pages: Home, Services, Work (case studies in a dialog, linked by #hash), About, Contact. All code, ribbons, scribbles, hands and shaders written here; none of the reference's photos, text or code used.
+- Removed: three.js studio scene, animejs. WebGL2 is used directly (src/lib/gl.ts, inkWord.ts, glyphs.ts).
+- API: added optional `site`; fixed "Social media marketing" being dropped from enquiries.
+- Verified in a browser: build, typecheck, 5/5 tests, no page errors, form flow against a mocked API, menu, filters, dialog, 390px layout.
+- Not verified: real frame rate (automation browser runs at ~2fps), real email send.
+- Needed from user: member names and portraits, contact email, social links, legal pages, Resend env vars.
 
 ## Deployed (2026-11-19)
 - GitHub: https://github.com/MasterOogway0220/museone (branch master), Vercel project adi0820s-projects/museone, auto-deploys on push
